@@ -1,0 +1,168 @@
+
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 50
+
+// Function to read a string
+void readString(char str[], int size)
+{
+    fgets(str, size, stdin);
+    str[strcspn(str, "\n")] = '\0';
+}
+
+// Function to read an integer
+int readInteger()
+{
+    int n, ch;
+
+    while (scanf("%d", &n) != 1)
+    {
+        while ((ch = getchar()) != '\n' && ch != EOF);
+        printf("Invalid input. Enter a number: ");
+    }
+
+    while ((ch = getchar()) != '\n' && ch != EOF);
+
+    return n;
+}
+
+// Function to add feedback
+void addFeedback(int sno[], char course[][50],
+                 int rating[], int *count)
+{
+    int r;
+
+    if (*count >= MAX)
+    {
+        printf("Feedback storage is full!\n");
+        return;
+    }
+
+    printf("Enter course name: ");
+    readString(course[*count], 50);
+
+    printf("Enter rating (1-5): ");
+    r = readInteger();
+
+    while (r < 1 || r > 5)
+    {
+        printf("Enter rating between 1 and 5: ");
+        r = readInteger();
+    }
+
+    sno[*count] = *count + 1;
+    rating[*count] = r;
+
+    (*count)++;
+
+    printf("\nFeedback added successfully!\n");
+    printf("Serial Number: %d\n", sno[*count - 1]);
+}
+
+// Function to view all feedback
+void viewFeedback(int sno[], char course[][50],
+                  int rating[], int count)
+{
+    int i;
+
+    if (count == 0)
+    {
+        printf("No feedback available.\n");
+        return;
+    }
+
+    printf("\n-----------------------------------\n");
+    printf("S.No.\tCourse\t\tRating\n");
+    printf("-----------------------------------\n");
+
+    for (i = 0; i < count; i++)
+    {
+        printf("%d\t%-16s\t%d\n",
+               sno[i], course[i], rating[i]);
+    }
+
+    printf("-----------------------------------\n");
+}
+
+// Function to search feedback by course
+void searchFeedback(char course[][50],
+                    int sno[], int rating[], int count)
+{
+    char search[50];
+    int i, found = 0;
+
+    printf("Enter course name to search: ");
+    readString(search, 50);
+
+    for (i = 0; i < count; i++)
+    {
+        if (strcmp(course[i], search) == 0)
+        {
+            if (found == 0)
+            {
+                printf("\nS.No.\tCourse\t\tRating\n");
+            }
+
+            printf("%d\t%-16s\t%d\n",
+                   sno[i], course[i], rating[i]);
+
+            found = 1;
+        }
+    }
+
+    if (found == 0)
+    {
+        printf("No feedback found for this course.\n");
+    }
+}
+
+// Main function
+int main()
+{
+    int sno[MAX], rating[MAX];
+    char course[MAX][50];
+
+    int count = 0;
+    int choice;
+
+    do
+    {
+        printf("\n================================\n");
+        printf(" COURSE FEEDBACK MANAGEMENT\n");
+        printf("================================\n");
+        printf("1. Add Feedback\n");
+        printf("2. View All Feedback\n");
+        printf("3. Search Feedback by Course\n");
+        printf("4. Exit\n");
+        printf("================================\n");
+
+        printf("Enter your choice: ");
+        choice = readInteger();
+
+        switch (choice)
+        {
+            case 1:
+                addFeedback(sno, course, rating, &count);
+                break;
+
+            case 2:
+                viewFeedback(sno, course, rating, count);
+                break;
+
+            case 3:
+                searchFeedback(course, sno, rating, count);
+                break;
+
+            case 4:
+                printf("Exiting the program. Thank you!\n");
+                break;
+
+            default:
+                printf("Invalid choice. Try again.\n");
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
